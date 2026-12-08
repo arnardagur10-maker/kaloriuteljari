@@ -926,10 +926,11 @@ function closeSheet(instant){
   if(instant===true)done();else setTimeout(done,290);
   if(id==='add'){basket=[];bcSeq++;amtClose();nRet=false;if(rd)rClose(true)}
 }
-/* The iPhone keyboard covers the bottom of the screen without resizing the page, so sheets move up above it. */
+/* The iPhone keyboard covers the bottom of the screen without resizing the page, so sheets move up above it.
+   Newer iOS also floats its own arrows-and-tick bar over the page just above the keyboard; KBAR leaves room for it. */
 if(window.visualViewport){
-  const vv=window.visualViewport,root=document.documentElement;
-  const kb=()=>{const h=Math.max(0,Math.round(window.innerHeight-vv.height-vv.offsetTop));root.style.setProperty('--kb',(h>80?h:0)+'px')};
+  const vv=window.visualViewport,root=document.documentElement,KBAR=72;
+  const kb=()=>{const h=Math.max(0,Math.round(window.innerHeight-vv.height-vv.offsetTop));root.style.setProperty('--kb',(h>80?h+KBAR:0)+'px')};
   vv.addEventListener('resize',kb);vv.addEventListener('scroll',kb);kb();
 }
 $('scrim').addEventListener('click',()=>closeSheet());
