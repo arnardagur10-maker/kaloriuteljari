@@ -2,7 +2,7 @@
 <html lang="is" data-solo="1">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#1e1e1e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -171,14 +171,14 @@ h3{font-size:19px;font-weight:700;margin:0}
 /* sheets */
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:20;opacity:0;transition:opacity .25s}
 .scrim.on{opacity:1}
-.sheet{position:fixed;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;background:var(--bg);border-radius:28px 28px 0 0;z-index:21;max-height:92vh;max-height:92dvh;display:flex;flex-direction:column;transform:translateY(100%);transition:transform .28s cubic-bezier(.2,.8,.2,1);padding-bottom:env(safe-area-inset-bottom)}
+.sheet{position:fixed;left:0;right:0;bottom:var(--kb,0px);max-width:560px;margin:0 auto;background:var(--bg);border-radius:28px 28px 0 0;z-index:21;max-height:92vh;max-height:calc(92dvh - var(--kb,0px));display:flex;flex-direction:column;transform:translateY(100%);transition:transform .28s cubic-bezier(.2,.8,.2,1);padding-bottom:env(safe-area-inset-bottom)}
 .sheet.on{transform:none}
 .grab{width:64px;height:6px;border-radius:3px;background:var(--dim);margin:12px auto 6px;flex:none;touch-action:none;position:relative}
 .grab::before{content:"";position:absolute;inset:-14px -80px}
 .shh{display:flex;align-items:center;gap:12px;padding:4px 18px 14px;border-bottom:2px solid var(--line);flex:none}
 .shh h2{flex:1;text-align:center;font-size:24px}
 .shh .sp{width:44px;flex:none}
-.sheet.amton{height:92vh;height:92dvh}
+.sheet.amton{height:92vh;height:calc(92dvh - var(--kb,0px))}
 .amt{position:absolute;inset:0;z-index:5;background:var(--bg);border-radius:28px 28px 0 0;display:flex;flex-direction:column;padding:10px 14px calc(12px + env(safe-area-inset-bottom));overflow-y:auto}
 .amt[hidden]{display:none}
 .rcp{position:absolute;inset:0;z-index:4;background:var(--bg);border-radius:28px 28px 0 0;display:flex;flex-direction:column;padding:10px 0 calc(12px + env(safe-area-inset-bottom))}
@@ -925,6 +925,12 @@ function closeSheet(instant){
   const done=()=>{if(!s.classList.contains('on'))s.hidden=true;if(!openId)$('scrim').hidden=true};
   if(instant===true)done();else setTimeout(done,290);
   if(id==='add'){basket=[];bcSeq++;amtClose();nRet=false;if(rd)rClose(true)}
+}
+/* The iPhone keyboard covers the bottom of the screen without resizing the page, so sheets move up above it. */
+if(window.visualViewport){
+  const vv=window.visualViewport,root=document.documentElement;
+  const kb=()=>{const h=Math.max(0,Math.round(window.innerHeight-vv.height-vv.offsetTop));root.style.setProperty('--kb',(h>80?h:0)+'px')};
+  vv.addEventListener('resize',kb);vv.addEventListener('scroll',kb);kb();
 }
 $('scrim').addEventListener('click',()=>closeSheet());
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&openId){if(am){amtClose();return}if(rd&&!$('rcp').hidden){rClose();return}closeSheet()}});
